@@ -6,31 +6,36 @@
   <title>Iduit Company</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #141c27; color: #fff; padding-bottom: 72px; }
+    body { background: #141c27; color: #fff; padding-bottom: 76px; }
     header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #0f1620; }
-    .brand { font-weight: 800; color: #f6c945; font-size: 15px; }
+    .brand { font-weight: 800; color: #f6c945; font-size: 15px; cursor: pointer; }
     .lang-switch { display: flex; gap: 6px; }
     .lang-btn { background: #1d2939; color: #d0d5dd; border: 1px solid #344054; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .lang-btn.active { background: #f6c945; color: #111; border-color: #f6c945; }
-    .nav-strip { display: flex; gap: 18px; overflow-x: auto; padding: 12px 16px; background: #1d2939; font-size: 11px; }
+    .nav-strip { display: flex; gap: 10px; overflow-x: auto; padding: 10px 16px; background: #1d2939; }
+    .nav-btn { background: transparent; border: none; color: #d0d5dd; font-size: 12px; padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .nav-btn.active { background: #344054; color: #f6c945; font-weight: 700; }
     .status-card { margin: 14px 16px; padding: 18px; border-radius: 12px; background: #4a4568; text-align: center; }
     .status-card input { width: 100%; max-width: 260px; padding: 9px; margin: 5px 0; border-radius: 6px; border: none; }
     .status-card button { padding: 9px 14px; margin: 6px 4px 0; border: none; border-radius: 6px; background: #f6c945; color: #111; font-weight: 700; cursor: pointer; }
     .receipt-box, .admin-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); }
     .receipt-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #fde68a; }
-    .req-item { background: rgba(15,22,32,0.55); border-radius: 8px; padding: 10px; margin-top: 8px; text-align: left; font-size: 12px; }
+    .req-item { background: rgba(15,22,32,0.55); border-radius: 8px; padding: 10px; margin-top: 8px; text-align: left; font-size: 12px; line-height: 1.45; }
     .req-item .btn-ok { background: #22c55e; color: #fff; padding: 6px 10px; margin-right: 6px; }
     .req-item .btn-no { background: #ef4444; color: #fff; padding: 6px 10px; }
     .cust-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .total-pill { background: rgba(15,22,32,0.7); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #f6c945; }
     .value { font-size: 26px; font-weight: 700; color: #f6c945; margin-top: 6px; }
     .ticker { background: #f5b400; color: #111; padding: 8px 14px; font-size: 13px; font-weight: 600; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: #2c3e50; padding: 10px 0; font-size: 11px; }
+    .tab-panel { margin: 14px 16px; padding: 16px; border-radius: 12px; background: #1d2939; text-align: left; font-size: 13px; line-height: 1.5; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: #2c3e50; padding: 8px 4px; }
+    .bot-btn { background: transparent; border: none; color: #d0d5dd; font-size: 11px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+    .bot-btn.active { color: #f6c945; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
-    <span class="brand">IDUIT COMPANY</span>
+    <span class="brand" onclick="bukaTab('home')">IDUIT COMPANY</span>
     <div class="lang-switch">
       <button type="button" class="lang-btn active" id="btn-ms" onclick="tukarBahasa('ms')">BM</button>
       <button type="button" class="lang-btn" id="btn-en" onclick="tukarBahasa('en')">EN</button>
@@ -39,11 +44,11 @@
   </header>
 
   <nav class="nav-strip">
-    <span id="navHome">Laman Utama</span>
-    <span id="navCategory">Kategori</span>
-    <span id="navSchedule">Jadual</span>
-    <span id="navRebate">Rebate</span>
-    <span id="navHelp">Bantuan</span>
+    <button type="button" class="nav-btn active" id="navHome" onclick="bukaTab('home')">Laman Utama</button>
+    <button type="button" class="nav-btn" id="navCategory" onclick="bukaTab('category')">Kategori</button>
+    <button type="button" class="nav-btn" id="navSchedule" onclick="bukaTab('schedule')">Jadual</button>
+    <button type="button" class="nav-btn" id="navRebate" onclick="bukaTab('home')">Rebate</button>
+    <button type="button" class="nav-btn" id="navHelp" onclick="bukaTab('help')">Bantuan</button>
   </nav>
 
   <section class="status-card" id="authBox">
@@ -51,15 +56,15 @@
     <br />
     <input id="password" type="password" placeholder="Kata laluan" />
     <br />
-    <button id="btnLogin" onclick="masuk()">Log Masuk</button>
-    <button id="btnRegister" onclick="daftar()">Daftar</button>
+    <button type="button" id="btnLogin" onclick="masuk()">Log Masuk</button>
+    <button type="button" id="btnRegister" onclick="daftar()">Daftar</button>
     <p id="pesan" style="font-size:12px;margin-top:8px;"></p>
   </section>
 
   <section class="status-card" id="userBox" style="display:none;">
     <div id="sapaan">Hai</div>
     <div class="value" id="angka">0 Rebate</div>
-    <button id="btnLogout" onclick="keluar()">Log Keluar</button>
+    <button type="button" id="btnLogout" onclick="keluar()">Log Keluar</button>
 
     <div class="receipt-box" id="receiptBox" style="display:none;">
       <div class="receipt-title" id="receiptTitle">Hantar Resit Kiraan Rebate (Baca Automatik)</div>
@@ -67,7 +72,7 @@
       <br />
       <input id="nominalResit" type="number" step="0.01" placeholder="Jumlah terbaca (RM)" />
       <br />
-      <button id="btnSubmitReq" onclick="kirimPengajuan()">Hantar Permohonan</button>
+      <button type="button" id="btnSubmitReq" onclick="kirimPengajuan()">Hantar Permohonan</button>
       <p id="statusResit" style="font-size:12px;margin-top:8px;"></p>
     </div>
 
@@ -82,13 +87,15 @@
     </div>
   </section>
 
+  <section class="tab-panel" id="tabPanel" style="display:none;"></section>
+
   <div class="ticker" id="tickerText">Makluman: Setiap akaun hanya memaparkan kiraan rebate milik sendiri.</div>
 
   <footer class="bottom-nav">
-    <span id="botHome">Laman Utama</span>
-    <span id="botHistory">Rekod</span>
-    <span id="botProfile">Profil</span>
-    <span id="botHelp">Bantuan</span>
+    <button type="button" class="bot-btn active" id="botHome" onclick="bukaTab('home')">Laman Utama</button>
+    <button type="button" class="bot-btn" id="botHistory" onclick="bukaTab('history')">Rekod</button>
+    <button type="button" class="bot-btn" id="botProfile" onclick="bukaTab('profile')">Profil</button>
+    <button type="button" class="bot-btn" id="botHelp" onclick="bukaTab('help')">Bantuan</button>
   </footer>
 
   <script>
@@ -124,6 +131,31 @@
         botHistory: "Rekod",
         botProfile: "Profil",
         botHelp: "Bantuan",
+        catTitle: "Kategori Kadar Rebate",
+        catLines: [
+          "RM10 – RM99 : 5% rebate",
+          "RM100 – RM199 : 8% rebate",
+          "RM200 ke atas : 10% rebate"
+        ],
+        schTitle: "Jadual Semakan Resit",
+        schLines: [
+          "Penghantaran resit dibuka 24 jam setiap hari.",
+          "Semakan & kelulusan admin diproses mengikut giliran.",
+          "Kiraan rebate dikemas kini terus selepas status diluluskan."
+        ],
+        hisTitle: "Rekod Permohonan Saya",
+        hisEmpty: "Belum ada rekod permohonan resit.",
+        loginFirst: "Sila log masuk dahulu untuk melihat bahagian ini.",
+        profTitle: "Profil Akaun",
+        profName: "Nama: ",
+        profEmail: "E-mel: ",
+        profRebate: "Jumlah Rebate: ",
+        helpTitle: "Panduan & Bantuan",
+        helpLines: [
+          "1. Muat naik gambar resit yang terang dan tidak kabur.",
+          "2. Semak angka pada kotak Jumlah terbaca (RM).",
+          "3. Tekan Hantar Permohonan dan tunggu semakan admin."
+        ],
         checkEmail: "Sila semak e-mel pengesahan atau terus log masuk.",
         loadFail: "Gagal memuatkan: ",
         noPending: "Tiada permohonan menunggu.",
@@ -169,6 +201,31 @@
         botHistory: "History",
         botProfile: "Profile",
         botHelp: "Help",
+        catTitle: "Rebate Rate Categories",
+        catLines: [
+          "RM10 – RM99 : 5% rebate",
+          "RM100 – RM199 : 8% rebate",
+          "RM200 and above : 10% rebate"
+        ],
+        schTitle: "Receipt Verification Schedule",
+        schLines: [
+          "Receipt uploads are open 24 hours daily.",
+          "Admin verification is processed in queue order.",
+          "Rebate totals update immediately after approval."
+        ],
+        hisTitle: "My Submission History",
+        hisEmpty: "No receipt submissions yet.",
+        loginFirst: "Please log in first to view this section.",
+        profTitle: "Account Profile",
+        profName: "Name: ",
+        profEmail: "Email: ",
+        profRebate: "Total Rebate: ",
+        helpTitle: "Guide & Help",
+        helpLines: [
+          "1. Upload a bright, sharp photo of your receipt.",
+          "2. Check the number in Detected amount (RM).",
+          "3. Tap Submit Request and wait for admin review."
+        ],
         checkEmail: "Please check your confirmation email or log in.",
         loadFail: "Failed to load: ",
         noPending: "No pending requests.",
@@ -214,6 +271,31 @@
         botHistory: "紀錄",
         botProfile: "個人資料",
         botHelp: "協助",
+        catTitle: "回贈比率分類",
+        catLines: [
+          "RM10 – RM99：5% 回贈",
+          "RM100 – RM199：8% 回贈",
+          "RM200 以上：10% 回贈"
+        ],
+        schTitle: "收據審核時間表",
+        schLines: [
+          "全天候 24 小時開放上傳收據。",
+          "管理員將依申請順序進行審核。",
+          "批准後回贈總數會立即更新。"
+        ],
+        hisTitle: "我的申請紀錄",
+        hisEmpty: "目前尚無收據申請紀錄。",
+        loginFirst: "請先登入以查看此頁面。",
+        profTitle: "帳戶資料",
+        profName: "名稱：",
+        profEmail: "電子郵件：",
+        profRebate: "總回贈：",
+        helpTitle: "操作說明與協助",
+        helpLines: [
+          "1. 上傳清晰明亮的收據照片。",
+          "2. 核對識別金額 (RM) 欄位中的數字。",
+          "3. 點擊提交申請並等待管理員審核。"
+        ],
         checkEmail: "請查看確認電郵或直接登入。",
         loadFail: "載入失敗：",
         noPending: "目前沒有待審核的申請。",
@@ -233,11 +315,36 @@
 
     let bahasaAktif = localStorage.getItem("iduit_lang") || "ms";
     if (!TEKS[bahasaAktif]) bahasaAktif = "ms";
+    let tabAktif = "home";
     let client = null;
     let teksResitTerakhir = "";
+    let penggunaSemasa = null;
+    let profilSemasa = null;
 
     function t(kunci) {
       return TEKS[bahasaAktif][kunci] || TEKS.ms[kunci] || kunci;
+    }
+
+    function tandaiNavAktif() {
+      const petaTop = {
+        navHome: tabAktif === "home",
+        navCategory: tabAktif === "category",
+        navSchedule: tabAktif === "schedule",
+        navRebate: tabAktif === "home",
+        navHelp: tabAktif === "help"
+      };
+      Object.entries(petaTop).forEach(([id, aktif]) => {
+        document.getElementById(id).classList.toggle("active", aktif);
+      });
+      const petaBot = {
+        botHome: tabAktif === "home",
+        botHistory: tabAktif === "history",
+        botProfile: tabAktif === "profile",
+        botHelp: tabAktif === "help"
+      };
+      Object.entries(petaBot).forEach(([id, aktif]) => {
+        document.getElementById(id).classList.toggle("active", aktif);
+      });
     }
 
     function terapkanBahasa() {
@@ -265,6 +372,7 @@
       document.getElementById("botHistory").textContent = t("botHistory");
       document.getElementById("botProfile").textContent = t("botProfile");
       document.getElementById("botHelp").textContent = t("botHelp");
+      tandaiNavAktif();
     }
 
     function tukarBahasa(kode) {
@@ -273,6 +381,82 @@
       localStorage.setItem("iduit_lang", kode);
       terapkanBahasa();
       muatProfil();
+      if (tabAktif !== "home") paparPanelTab();
+    }
+
+    function bukaTab(namaTab) {
+      tabAktif = namaTab;
+      tandaiNavAktif();
+      paparPanelTab();
+    }
+
+    function isiKadBaris(wadah, tajuk, senarai) {
+      wadah.innerHTML = "";
+      const h = document.createElement("div");
+      h.className = "receipt-title";
+      h.textContent = tajuk;
+      wadah.appendChild(h);
+      senarai.forEach(baris => {
+        const div = document.createElement("div");
+        div.className = "req-item";
+        div.textContent = baris;
+        wadah.appendChild(div);
+      });
+    }
+
+    async function paparPanelTab() {
+      const panel = document.getElementById("tabPanel");
+      const authBox = document.getElementById("authBox");
+      const userBox = document.getElementById("userBox");
+
+      if (tabAktif === "home") {
+        panel.style.display = "none";
+        authBox.style.display = penggunaSemasa ? "none" : "block";
+        userBox.style.display = penggunaSemasa ? "block" : "none";
+        return;
+      }
+
+      authBox.style.display = "none";
+      userBox.style.display = "none";
+      panel.style.display = "block";
+
+      if (tabAktif === "category") {
+        isiKadBaris(panel, t("catTitle"), t("catLines"));
+      } else if (tabAktif === "schedule") {
+        isiKadBaris(panel, t("schTitle"), t("schLines"));
+      } else if (tabAktif === "help") {
+        isiKadBaris(panel, t("helpTitle"), t("helpLines"));
+      } else if (tabAktif === "profile") {
+        if (!penggunaSemasa) {
+          isiKadBaris(panel, t("profTitle"), [t("loginFirst")]);
+          return;
+        }
+        isiKadBaris(panel, t("profTitle"), [
+          t("profName") + (profilSemasa?.display_name || penggunaSemasa.email),
+          t("profEmail") + penggunaSemasa.email,
+          t("profRebate") + (profilSemasa?.points ?? 0) + " " + t("rebateUnit")
+        ]);
+      } else if (tabAktif === "history") {
+        if (!penggunaSemasa || !client) {
+          isiKadBaris(panel, t("hisTitle"), [t("loginFirst")]);
+          return;
+        }
+        const { data, error } = await client
+          .from("topup_requests")
+          .select("id, amount, status, created_at")
+          .eq("user_id", penggunaSemasa.id)
+          .order("id", { ascending: false });
+        if (error) {
+          isiKadBaris(panel, t("hisTitle"), [t("loadFail") + error.message]);
+          return;
+        }
+        if (!data || !data.length) {
+          isiKadBaris(panel, t("hisTitle"), [t("hisEmpty")]);
+          return;
+        }
+        const baris = data.map(r => "#" + r.id + " • RM " + r.amount + " • " + r.status);
+        isiKadBaris(panel, t("hisTitle"), baris);
+      }
     }
 
     terapkanBahasa();
@@ -295,9 +479,13 @@
     async function muatProfil() {
       if (!client) return;
       const { data: { user } } = await client.auth.getUser();
+      penggunaSemasa = user || null;
       if (!user) {
-        document.getElementById("authBox").style.display = "block";
-        document.getElementById("userBox").style.display = "none";
+        profilSemasa = null;
+        if (tabAktif === "home") {
+          document.getElementById("authBox").style.display = "block";
+          document.getElementById("userBox").style.display = "none";
+        }
         return;
       }
       const { data } = await client
@@ -305,9 +493,12 @@
         .select("display_name, points")
         .eq("id", user.id)
         .single();
+      profilSemasa = data || null;
 
-      document.getElementById("authBox").style.display = "none";
-      document.getElementById("userBox").style.display = "block";
+      if (tabAktif === "home") {
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("userBox").style.display = "block";
+      }
 
       if (user.id === ADMIN_UID) {
         document.getElementById("sapaan").textContent = t("adminLabel") + (data?.display_name || user.email);
@@ -358,11 +549,13 @@
         teks.textContent = (item.receipt_text || t("noReceiptText")).slice(0, 90);
 
         const btnSetuju = document.createElement("button");
+        btnSetuju.type = "button";
         btnSetuju.className = "btn-ok";
         btnSetuju.textContent = t("approve");
         btnSetuju.onclick = () => ubahStatus(item.id, "approved");
 
         const btnTolak = document.createElement("button");
+        btnTolak.type = "button";
         btnTolak.className = "btn-no";
         btnTolak.textContent = t("reject");
         btnTolak.onclick = () => ubahStatus(item.id, "rejected");
@@ -399,6 +592,7 @@
         info.textContent = (p.display_name || p.id.slice(0, 8)) + " — " + nilai + " " + t("rebateUnit");
 
         const btnReset = document.createElement("button");
+        btnReset.type = "button";
         btnReset.className = "btn-no";
         btnReset.textContent = t("resetBtn");
         btnReset.onclick = () => resetSatuPelanggan(p.id);
@@ -441,6 +635,8 @@
       const password = document.getElementById("password").value;
       const { error } = await client.auth.signInWithPassword({ email, password });
       document.getElementById("pesan").textContent = error ? error.message : "";
+      tabAktif = "home";
+      tandaiNavAktif();
       muatProfil();
     }
 
@@ -455,6 +651,8 @@
     async function keluar() {
       if (!client) return;
       await client.auth.signOut();
+      tabAktif = "home";
+      tandaiNavAktif();
       muatProfil();
     }
 
