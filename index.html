@@ -100,11 +100,21 @@
 
   <script>
     const ADMIN_UID = "0fa67be6-97e9-4cd1-9ab3-6c99b5d94519";
+
+    const SENARAI_GAME = [
+      "Game 1",
+      "Game 2",
+      "Game 3",
+      "Game 4",
+      "Game 5",
+      "Game 6"
+    ];
+
     const TEKS = {
       ms: {
         htmlLang: "ms",
         navHome: "Laman Utama",
-        navCategory: "Kategori",
+        navCategory: "Game",
         navSchedule: "Jadual",
         navRebate: "Rebate",
         navHelp: "Bantuan",
@@ -131,12 +141,7 @@
         botHistory: "Rekod",
         botProfile: "Profil",
         botHelp: "Bantuan",
-        catTitle: "Kategori Kadar Rebate",
-        catLines: [
-          "RM10 – RM99 : 5% rebate",
-          "RM100 – RM199 : 8% rebate",
-          "RM200 ke atas : 10% rebate"
-        ],
+        catTitle: "Senarai Game",
         schTitle: "Jadual Semakan Resit",
         schLines: [
           "Penghantaran resit dibuka 24 jam setiap hari.",
@@ -174,7 +179,7 @@
       en: {
         htmlLang: "en",
         navHome: "Home",
-        navCategory: "Categories",
+        navCategory: "Games",
         navSchedule: "Schedule",
         navRebate: "Rebate",
         navHelp: "Help",
@@ -201,12 +206,7 @@
         botHistory: "History",
         botProfile: "Profile",
         botHelp: "Help",
-        catTitle: "Rebate Rate Categories",
-        catLines: [
-          "RM10 – RM99 : 5% rebate",
-          "RM100 – RM199 : 8% rebate",
-          "RM200 and above : 10% rebate"
-        ],
+        catTitle: "Game List",
         schTitle: "Receipt Verification Schedule",
         schLines: [
           "Receipt uploads are open 24 hours daily.",
@@ -244,7 +244,7 @@
       zh: {
         htmlLang: "zh-Hant",
         navHome: "首頁",
-        navCategory: "分類",
+        navCategory: "遊戲",
         navSchedule: "時間表",
         navRebate: "回贈",
         navHelp: "協助",
@@ -271,12 +271,7 @@
         botHistory: "紀錄",
         botProfile: "個人資料",
         botHelp: "協助",
-        catTitle: "回贈比率分類",
-        catLines: [
-          "RM10 – RM99：5% 回贈",
-          "RM100 – RM199：8% 回贈",
-          "RM200 以上：10% 回贈"
-        ],
+        catTitle: "遊戲列表",
         schTitle: "收據審核時間表",
         schLines: [
           "全天候 24 小時開放上傳收據。",
@@ -421,7 +416,7 @@
       panel.style.display = "block";
 
       if (tabAktif === "category") {
-        isiKadBaris(panel, t("catTitle"), t("catLines"));
+        isiKadBaris(panel, t("catTitle"), SENARAI_GAME);
       } else if (tabAktif === "schedule") {
         isiKadBaris(panel, t("schTitle"), t("schLines"));
       } else if (tabAktif === "help") {
