@@ -1,1 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iduit Company</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #141c27; color: #fff; padding-bottom: 72px; }
+    header { display: flex; justify-content: center; padding: 14px; background: #0f1620; font-weight: 800; color: #f6c945; }
+    .nav-strip { display: flex; gap: 18px; overflow-x: auto; padding: 12px 16px; background: #1d2939; font-size: 11px; }
+    .status-card { margin: 14px 16px; padding: 18px; border-radius: 12px; background: #4a4568; text-align: center; }
+    .status-card input { width: 100%; max-width: 260px; padding: 9px; margin: 5px 0; border-radius: 6px; border: none; }
+    .status-card button { padding: 9px 14px; margin: 6px 4px 0; border: none; border-radius: 6px; background: #f6c945; color: #111; font-weight: 700; cursor: pointer; }
+    .value { font-size: 26px; font-weight: 700; color: #f6c945; margin-top: 6px; }
+    .ticker { background: #f5b400; color: #111; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+    .card-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px; }
+    .card { min-width: 120px; border: 2px solid #f6c945; border-radius: 8px; background: #101828; text-align: center; overflow: hidden; }
+    .card .top { font-size: 10px; padding: 6px; color: #fde68a; }
+    .card .mid { background: #fff; color: #d97706; font-size: 20px; font-weight: 800; padding: 10px 4px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: #2c3e50; padding: 10px 0; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <header>IDUIT COMPANY</header>
+
+  <nav class="nav-strip">
+    <span>Beranda</span>
+    <span>Kategori</span>
+    <span>Jadwal</span>
+    <span>Promo</span>
+    <span>Bantuan</span>
+  </nav>
+
+  <section class="status-card" id="authBox">
+    <input id="email" type="email" placeholder="Email" />
+    <br />
+    <input id="password" type="password" placeholder="Kata sandi" />
+    <br />
+    <button onclick="masuk()">Masuk</button>
+    <button onclick="daftar()">Daftar</button>
+    <p id="pesan" style="font-size:12px;margin-top:8px;"></p>
+  </section>
+
+  <section class="status-card" id="userBox" style="display:none;">
+    <div id="sapaan">Halo</div>
+    <div class="value" id="angka">0 Poin</div>
+    <button onclick="keluar()">Keluar</button>
+  </section>
+
+  <div class="ticker">Info: Setiap akun hanya melihat data miliknya sendiri.</div>
+
+  <section class="card-row">
+    <div class="card"><div class="top">SESI 12:00</div><div class="mid">BONUS 5%</div></div>
+    <div class="card"><div class="top">SESI 16:00</div><div class="mid">BONUS 8%</div></div>
+    <div class="card"><div class="top">SESI 20:00</div><div class="mid">BONUS 10%</div></div>
+  </section>
+
+  <footer class="bottom-nav">
+    <span>Beranda</span>
+    <span>Riwayat</span>
+    <span>Profil</span>
+    <span>Bantuan</span>
+  </footer>
+
+  <script>
+    const client = window.supabase.createClient(
+      "https://supabase.co",
+      "sb_publishable_u6Y_v1umknTqKU8CEZwg6A_zS1-ij3B"
+    );
+
+    async function muatProfil() {
+      const { data: { user } } = await client.auth.getUser();
+      if (!user) {
+        document.getElementById("authBox").style.display = "block";
+        document.getElementById("userBox").style.display = "none";
+        return;
+      }
+      const { data } = await client
+        .from("profiles")
+        .select("display_name, points")
+        .eq("id", user.id)
+        .single();
+
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("userBox").style.display = "block";
+      document.getElementById("sapaan").textContent = "Halo, " + (data?.display_name || user.email);
+      document.getElementById("angka").textContent = (data?.points ?? 0) + " Poin";
+    }
+
+    async function masuk() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      document.getElementById("pesan").textContent = error ? error.message : "";
+      muatProfil();
+    }
+
+    async function daftar() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const { error } = await client.auth.signUp({ email, password });
+      document.getElementById("pesan").textContent = error ? error.message : "Cek email konfirmasi atau silakan masuk.";
+    }
+
+    async function keluar() {
+      await client.auth.signOut();
+      muatProfil();
+    }
+
+    muatProfil();
+  </script>
+</body>
+</html>
 
