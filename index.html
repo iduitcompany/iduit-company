@@ -12,8 +12,11 @@
     .status-card { margin: 14px 16px; padding: 18px; border-radius: 12px; background: #4a4568; text-align: center; }
     .status-card input { width: 100%; max-width: 260px; padding: 9px; margin: 5px 0; border-radius: 6px; border: none; }
     .status-card button { padding: 9px 14px; margin: 6px 4px 0; border: none; border-radius: 6px; background: #f6c945; color: #111; font-weight: 700; cursor: pointer; }
-    .receipt-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); }
+    .receipt-box, .admin-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); }
     .receipt-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #fde68a; }
+    .req-item { background: rgba(15,22,32,0.55); border-radius: 8px; padding: 10px; margin-top: 8px; text-align: left; font-size: 12px; }
+    .req-item .btn-ok { background: #22c55e; color: #fff; padding: 6px 10px; margin-right: 6px; }
+    .req-item .btn-no { background: #ef4444; color: #fff; padding: 6px 10px; }
     .value { font-size: 26px; font-weight: 700; color: #f6c945; margin-top: 6px; }
     .ticker { background: #f5b400; color: #111; padding: 8px 14px; font-size: 13px; font-weight: 600; }
     .card-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px; }
@@ -58,6 +61,11 @@
       <button onclick="kirimPengajuan()">Kirim Pengajuan</button>
       <p id="statusResit" style="font-size:12px;margin-top:8px;"></p>
     </div>
+
+    <div class="admin-box" id="adminBox" style="display:none;">
+      <div class="receipt-title">Antrean Pending (Admin Sekali Klik)</div>
+      <div id="daftarPending"></div>
+    </div>
   </section>
 
   <div class="ticker">Info: Setiap akun hanya melihat data miliknya sendiri.</div>
@@ -76,6 +84,7 @@
   </footer>
 
   <script>
+    const ADMIN_UID = "0fa67be6-97e9-4cd1-9ab3-6c99b5d94519";
     let client = null;
     let teksResitTerakhir = "";
 
@@ -112,6 +121,73 @@
       document.getElementById("userBox").style.display = "block";
       document.getElementById("sapaan").textContent = "Halo, " + (data?.display_name || user.email);
       document.getElementById("angka").textContent = (data?.points ?? 0) + " Poin";
+
+      if (user.id === ADMIN_UID) {
+        document.getElementById("adminBox").style.display = "block";
+        muatAntreanAdmin();
+      } else {
+        document.getElementById("adminBox").style.display = "none";
+      }
+    }
+
+    async function muatAntreanAdmin() {
+      const wadah = document.getElementById("daftarPending");
+      const { data, error } = await client
+        .from("topup_requests")
+        .select("id, amount, receipt_text, user_id")
+        .eq("status", "pending")
+        .order("id", { ascending: false });
+
+      if (error) {
+        wadah.textContent = "Gagal memuat: " + error.message;
+        return;
+      }
+      if (!data || !data.length) {
+        wadah.innerHTML = "<p style='font-size:12px;'>Tidak ada pengajuan pending.</p>";
+        return;
+      }
+      wadah.innerHTML = "";
+      data.forEach(item => {
+        const kartu = document.createElement("div");
+        kartu.className = "req-item";
+
+        const judul = document.createElement("div");
+        judul.textContent = "#" + item.id + " • RM " + item.amount;
+
+        const teks = document.createElement("div");
+        teks.style.opacity = "0.8";
+        teks.style.margin = "4px 0";
+        teks.textContent = (item.receipt_text || "Tanpa teks resit").slice(0, 90);
+
+        const btnSetuju = document.createElement("button");
+        btnSetuju.className = "btn-ok";
+        btnSetuju.textContent = "Setujui";
+        btnSetuju.onclick = () => ubahStatus(item.id, "approved");
+
+        const btnTolak = document.createElement("button");
+        btnTolak.className = "btn-no";
+        btnTolak.textContent = "Tolak";
+        btnTolak.onclick = () => ubahStatus(item.id, "rejected");
+
+        kartu.appendChild(judul);
+        kartu.appendChild(teks);
+        kartu.appendChild(btnSetuju);
+        kartu.appendChild(btnTolak);
+        wadah.appendChild(kartu);
+      });
+    }
+
+    async function ubahStatus(id, statusBaru) {
+      if (!client) return;
+      const { error } = await client
+        .from("topup_requests")
+        .update({ status: statusBaru })
+        .eq("id", id);
+      if (error) {
+        document.getElementById("statusResit").textContent = "Gagal ubah status: " + error.message;
+        return;
+      }
+      muatProfil();
     }
 
     async function masuk() {
@@ -185,6 +261,7 @@
       document.getElementById("nominalResit").value = "";
       document.getElementById("fileResit").value = "";
       teksResitTerakhir = "";
+      muatProfil();
     }
   </script>
 </body>
