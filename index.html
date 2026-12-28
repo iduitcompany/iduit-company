@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iduit Company</title>
   <style>
+    .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+.game-card { background: rgba(15,22,32,0.65); border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; font-weight: 700; }
+.game-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; margin-bottom: 6px; background: #0f1620; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #141c27; color: #fff; padding-bottom: 76px; }
     header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #0f1620; }
@@ -424,7 +428,28 @@
       panel.style.display = "block";
 
       if (tabAktif === "category") {
-        isiKadBaris(panel, t("catTitle"), SENARAI_GAME);
+              panel.innerHTML = "";
+      const tajuk = document.createElement("div");
+      tajuk.className = "receipt-title";
+      tajuk.textContent = t("catTitle");
+      panel.appendChild(tajuk);
+
+      const grid = document.createElement("div");
+      grid.className = "game-grid";
+      SENARAI_GAME.forEach(item => {
+        const kad = document.createElement("div");
+        kad.className = "game-card";
+        const img = document.createElement("img");
+        img.src = item.gambar;
+        img.alt = item.nama;
+        const label = document.createElement("div");
+        label.textContent = item.nama;
+        kad.appendChild(img);
+        kad.appendChild(label);
+        grid.appendChild(kad);
+      });
+      panel.appendChild(grid);
+
       } else if (tabAktif === "schedule") {
         isiKadBaris(panel, t("schTitle"), t("schLines"));
       } else if (tabAktif === "help") {
