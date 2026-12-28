@@ -12,6 +12,8 @@
     .status-card { margin: 14px 16px; padding: 18px; border-radius: 12px; background: #4a4568; text-align: center; }
     .status-card input { width: 100%; max-width: 260px; padding: 9px; margin: 5px 0; border-radius: 6px; border: none; }
     .status-card button { padding: 9px 14px; margin: 6px 4px 0; border: none; border-radius: 6px; background: #f6c945; color: #111; font-weight: 700; cursor: pointer; }
+    .receipt-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.2); }
+    .receipt-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #fde68a; }
     .value { font-size: 26px; font-weight: 700; color: #f6c945; margin-top: 6px; }
     .ticker { background: #f5b400; color: #111; padding: 8px 14px; font-size: 13px; font-weight: 600; }
     .card-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px; }
@@ -46,14 +48,24 @@
     <div id="sapaan">Halo</div>
     <div class="value" id="angka">0 Poin</div>
     <button onclick="keluar()">Keluar</button>
+
+    <div class="receipt-box">
+      <div class="receipt-title">Kirim Resit Top-Up (Baca Otomatis)</div>
+      <input id="fileResit" type="file" accept="image/*" onchange="prosesGambarResit(this)" />
+      <br />
+      <input id="nominalResit" type="number" step="0.01" placeholder="Nominal terbaca (RM)" />
+      <br />
+      <button onclick="kirimPengajuan()">Kirim Pengajuan</button>
+      <p id="statusResit" style="font-size:12px;margin-top:8px;"></p>
+    </div>
   </section>
 
   <div class="ticker">Info: Setiap akun hanya melihat data miliknya sendiri.</div>
 
   <section class="card-row">
-    <div class="card"><div class="top">SESI 12:00</div><div class="mid">BONUS 5%</div></div>
-    <div class="card"><div class="top">SESI 16:00</div><div class="mid">BONUS 8%</div></div>
-    <div class="card"><div class="top">SESI 20:00</div><div class="mid">BONUS 10%</div></div>
+    <div class="card"><div class="top">RM10 - RM99</div><div class="mid">BONUS 5%</div></div>
+    <div class="card"><div class="top">RM100 - RM199</div><div class="mid">BONUS 8%</div></div>
+    <div class="card"><div class="top">RM200+</div><div class="mid">BONUS 10%</div></div>
   </section>
 
   <footer class="bottom-nav">
@@ -65,6 +77,7 @@
 
   <script>
     let client = null;
+    let teksResitTerakhir = "";
 
     function mulaiSupabase() {
       const projectHost = "etmmtrqqjlopzewhemlq." + "supabase.co";
@@ -122,6 +135,56 @@
       if (!client) return;
       await client.auth.signOut();
       muatProfil();
+    }
+
+    async function prosesGambarResit(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const info = document.getElementById("statusResit");
+      info.textContent = "Membaca gambar resit...";
+      try {
+        if (!window.Tesseract) {
+          await new Promise((resolve, reject) => {
+            const sc = document.createElement("script");
+            sc.src = "https://" + cdnHost + "/npm/tesseract.js@5/dist/tesseract.min.js";
+            sc.onload = resolve;
+            sc.onerror = reject;
+            document.head.appendChild(sc);
+          });
+        }
+        const hasil = await window.Tesseract.recognize(file, "eng");
+        teksResitTerakhir = (hasil.data.text || "").slice(0, 1000);
+        const cocok = [...teksResitTerakhir.matchAll(/(?:RM|MYR|TOTAL)\s*[:\-]?\s*([0-9]+(?:[.,][0-9]{1,2})?)/gi)];
+        const angka = cocok.map(m => parseFloat(m[1].replace(",", ".")));
+        const nominal = angka.length ? Math.max(...angka) : "";
+        document.getElementById("nominalResit").value = nominal;
+        info.textContent = nominal
+          ? "Nominal terbaca: RM " + nominal + ". Cek kembali lalu tekan Kirim Pengajuan."
+          : "Nominal belum terbaca otomatis. Pastikan gambar jelas atau ketik nominalnya.";
+      } catch (err) {
+        info.textContent = "Gagal membaca gambar. Ketik nominal secara langsung lalu kirim.";
+      }
+    }
+
+    async function kirimPengajuan() {
+      if (!client) return;
+      const info = document.getElementById("statusResit");
+      const nominal = parseFloat(document.getElementById("nominalResit").value);
+      if (!nominal || nominal <= 0) {
+        info.textContent = "Masukkan nominal lebih dari 0.";
+        return;
+      }
+      const { error } = await client
+        .from("topup_requests")
+        .insert({ amount: nominal, receipt_text: teksResitTerakhir });
+      if (error) {
+        info.textContent = "Gagal mengirim: " + error.message;
+        return;
+      }
+      info.textContent = "Pengajuan terkirim (status: pending). Poin masuk setelah disetujui admin.";
+      document.getElementById("nominalResit").value = "";
+      document.getElementById("fileResit").value = "";
+      teksResitTerakhir = "";
     }
   </script>
 </body>
