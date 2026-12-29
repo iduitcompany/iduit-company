@@ -440,29 +440,30 @@
       authBox.style.display = "none";
       userBox.style.display = "none";
       panel.style.display = "block";
-
+      panel.innerHTML = "";
       if (tabAktif === "category") {
-              panel.innerHTML = "";
+     
       const tajuk = document.createElement("div");
       tajuk.className = "receipt-title";
       tajuk.textContent = t("catTitle");
       panel.appendChild(tajuk);
 
-      const grid = document.createElement("div");
-      grid.className = "game-grid";
-      SENARAI_GAME.forEach(item => {
-        const kad = document.createElement("div");
-        kad.className = "game-card";
-        const img = document.createElement("img");
-        img.src = item.gambar;
-        img.alt = item.nama;
-        const label = document.createElement("div");
-        label.textContent = item.nama;
-        kad.appendChild(img);
-        kad.appendChild(label);
-        grid.appendChild(kad);
-      });
-      panel.appendChild(grid);
+  const grid = document.createElement("div");
+  grid.className = "game-grid";
+  SENARAI_GAME.forEach((item) => {
+    const kad = document.createElement("div");
+    kad.className = "game-card";
+    const img = document.createElement("img");
+    img.src = item.gambar;
+    img.alt = item.nama;
+    const label = document.createElement("div");
+    label.textContent = item.nama;
+    kad.appendChild(img);
+    kad.appendChild(label);
+    grid.appendChild(kad);
+  });
+  panel.appendChild(grid);
+
 
       } else if (tabAktif === "schedule") {
 
