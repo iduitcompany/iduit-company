@@ -547,22 +547,24 @@
       if (!client) return;
       const { data: { user } } = await client.auth.getUser();
       penggunaSemasa = user || null;
-      if (!user) {
-        profilSemasa = null;
-        if (tabAktif === "home") {
-          document.getElementById("authBox").style.display = "block";
-          document.getElementById("userBox").style.display = "none";
-        }
-        return;
+          if (!user) {
+      profilSemasa = null;
+      document.body.classList.remove("sudah-login");
+      if (tabAktif === "home") {
+        document.getElementById("authBox").style.display = "block";
+        document.getElementById("userBox").style.display = "none";
       }
-      const { data } = await client
-        .from("profiles")
-        .select("display_name, points")
-        .eq("id", user.id)
-        .single();
-      profilSemasa = data || null;
+      return;
+    }
+    const { data } = await client
+      .from("profiles")
+      .select("display_name, points")
+      .eq("id", user.id)
+      .single();
+    profilSemasa = data || null;
+    document.body.classList.add("sudah-login");
+    if (tabAktif === "home" || tabAktif === "rebate") {
 
-        if (tabAktif === "home" || tabAktif === "rebate") {
         document.getElementById("authBox").style.display = "none";
         document.getElementById("userBox").style.display = "block";
       }
