@@ -221,12 +221,15 @@
         botProfile: "Profile",
         botHelp: "Help",
         catTitle: "Game List",
-        schTitle: "Receipt Verification Schedule",
+        schTitle: "Promotion",
         schLines: [
-          "Receipt uploads are open 24 hours daily.",
-          "Admin verification is processed in queue order.",
-          "Rebate totals update immediately after approval."
+          "WELCOME BONUS.png",
+          "TOP UP BONUS.png",
+          "REKOMEN BONUS.png",
+          "REBATE BONUS.png",
+          "MONTHLY BONUS.png"
         ],
+
         hisTitle: "My Submission History",
         hisEmpty: "No receipt submissions yet.",
         loginFirst: "Please log in first to view this section.",
@@ -286,11 +289,13 @@
         botProfile: "個人資料",
         botHelp: "協助",
         catTitle: "遊戲列表",
-        schTitle: "收據審核時間表",
+                schTitle: "Promotion",
         schLines: [
-          "全天候 24 小時開放上傳收據。",
-          "管理員將依申請順序進行審核。",
-          "批准後回贈總數會立即更新。"
+          "WELCOME BONUS.png",
+          "TOP UP BONUS.png",
+          "REKOMEN BONUS.png",
+          "REBATE BONUS.png",
+          "MONTHLY BONUS.png"
         ],
         hisTitle: "我的申請紀錄",
         hisEmpty: "目前尚無收據申請紀錄。",
@@ -453,7 +458,32 @@
       panel.appendChild(grid);
 
       } else if (tabAktif === "schedule") {
-        isiKadBaris(panel, t("schTitle"), t("schLines"));
+
+        const tajuk = document.createElement("h3");
+        tajuk.textContent = t("schTitle");
+        panel.appendChild(tajuk);
+
+        const promoGrid = document.createElement("div");
+        promoGrid.className = "promo-grid";
+
+        t("schLines").forEach((fileGambar) => {
+          const kad = document.createElement("div");
+          kad.className = "promo-card";
+
+          const img = document.createElement("img");
+          img.src = encodeURI(fileGambar);
+          img.alt = fileGambar.replace(/\.png$/i, "");
+
+          const label = document.createElement("div");
+          label.textContent = img.alt;
+
+          kad.appendChild(img);
+          kad.appendChild(label);
+          promoGrid.appendChild(kad);
+        });
+
+        panel.appendChild(promoGrid);
+
       } else if (tabAktif === "help") {
         isiKadBaris(panel, t("helpTitle"), t("helpLines"));
       } else if (tabAktif === "profile") {
