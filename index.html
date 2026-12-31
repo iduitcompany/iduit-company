@@ -863,6 +863,128 @@ function cekDanMasuk() {
   masuk();
 }
 
+    let timerMaintenance = null;
+let statusMaintenanceSaatIni = false;
+
+function formatJadwalMY(iso) {
+  return new Date(iso).toLocaleString("en-GB", {
+    timeZone: "Asia/Kuching",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+
+function tampilkanOverlayMaintenance(aktif, waktuIso, adalahAdmin) {
+  const layar = document.getElementById("maintenanceOverlay");
+  if (!layar) return;
+  if (timerMaintenance) {
+    clearInterval(timerMaintenance);
+    timerMaintenance = null;
+  }
+
+  if (!aktif || adalahAdmin || location.search.includes("admin=1")) {
+    layar.style.display = "none";
+    document.body.style.overflow = "";
+    return;
+  }
+
+  const foot = layar.querySelector(".mt-foot");
+  if (foot) {
+    foot.innerHTML = `Back on <strong>${formatJadwalMY(waktuIso)}</strong> (Malaysia time, GMT+8)`;
+  }
+
+  layar.style.display = "flex";
+  document.body.style.overflow = "hidden";
+
+  const target = new Date(waktuIso).getTime();
+  const elHari = document.getElementById("mtDays");
+  const elJam = document.getElementById("mtHours");
+  const elMenit = document.getElementById("mtMinutes");
+  const elDetik = document.getElementById("mtSeconds");
+
+  function perbarui() {
+    const sisa = Math.max(0, target - Date.now());
+    elHari.textContent = String(Math.floor(sisa / 86400000)).padStart(2, "0");
+    elJam.textContent = String(Math.floor((sisa % 86400000) / 3600000)).padStart(2, "0");
+    elMenit.textContent = String(Math.floor((sisa % 3600000) / 60000)).padStart(2, "0");
+    elDetik.textContent = String(Math.floor((sisa % 60000) / 1000)).padStart(2, "0");
+    if (sisa <= 0) {
+      layar.style.display = "none";
+      document.body.style.overflow = "";
+      clearInterval(timerMaintenance);
+    }
+  }
+
+  perbarui();
+  timerMaintenance = setInterval(perbarui, 1000);
+}
+
+async function muatKontrolMaintenance() {
+  if (!client) return;
+  const { data: sesiData } = await client.auth.getUser();
+  const user = sesiData?.user || null;
+  let adalahAdmin = false;
+
+  if (user) {
+    const { data: peranRow } = await client
+      .from("akses_tim")
+      .select("peran")
+      .eq("akun_id", user.id)
+      .maybeSingle();
+    adalahAdmin = user.id === ADMIN_UID || peranRow?.peran === "pengelola";
+  }
+
+  const { data: cfg } = await client
+    .from("pengaturan_situs")
+    .select("maintenance_aktif, waktu_selesai")
+    .eq("id", 1)
+    .single();
+
+  if (!cfg) return;
+  statusMaintenanceSaatIni = Boolean(cfg.maintenance_aktif);
+
+  const panelAdmin = document.getElementById("adminMaintenancePanel");
+  const btn = document.getElementById("btnToggleMaintenance");
+  if (panelAdmin && btn) {
+    panelAdmin.style.display = adalahAdmin ? "block" : "none";
+    btn.textContent = statusMaintenanceSaatIni
+      ? "Matikan Maintenance"
+      : "Aktifkan Maintenance";
+  }
+
+  tampilkanOverlayMaintenance(statusMaintenanceSaatIni, cfg.waktu_selesai, adalahAdmin);
+}
+
+async function ubahStatusMaintenance() {
+  const info = document.getElementById("infoMaintenanceAdmin");
+  const inputWaktu = document.getElementById("inputWaktuMaintenance")?.value;
+  const statusBaru = !statusMaintenanceSaatIni;
+  const payload = { maintenance_aktif: statusBaru };
+
+  if (inputWaktu) {
+    payload.waktu_selesai = `${inputWaktu}:00+08:00`;
+  }
+
+  const { error } = await client
+    .from("pengaturan_situs")
+    .update(payload)
+    .eq("id", 1);
+
+  if (error) {
+    info.textContent = "Gagal menyimpan: " + error.message;
+    return;
+  }
+
+  info.textContent = statusBaru ? "Maintenance aktif." : "Maintenance dimatikan.";
+  await muatKontrolMaintenance();
+}
+
+muatKontrolMaintenance();
+
   </script>
 </body>
 </html>
