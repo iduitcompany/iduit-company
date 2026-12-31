@@ -56,10 +56,55 @@
 .btn-login, .btn-register { width: 96px; height: 36px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn-login { background: #ffd400; color: #111111; }
 .btn-register { background: #df3a47; color: #ffffff; }
+.mt-overlay { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 20% 20%, #24215c 0%, #141738 55%, #0d1028 100%); color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+.mt-card { width: 100%; max-width: 520px; padding: 36px 28px; border-radius: 16px; background: rgba(42, 46, 88, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); text-align: center; }
+.mt-icon { width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(129, 140, 248, 0.18); color: #a5b4fc; font-size: 26px; }
+.mt-title { margin: 0 0 10px; font-size: 24px; font-weight: 700; color: #ffffff; }
+.mt-desc { margin: 0 0 26px; font-size: 13.5px; line-height: 1.55; color: #cbd5e1; }
+.mt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.mt-box { padding: 16px 8px; border-radius: 10px; background: rgba(30, 34, 72, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); }
+.mt-num { display: block; font-size: 28px; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
+.mt-label { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0.08em; color: #94a3b8; }
+.mt-foot { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+@media (max-width: 480px) { .mt-grid { gap: 8px; } .mt-num { font-size: 22px; } }
 
   </style>
 </head>
 <body>
+  <div id="maintenanceOverlay" class="mt-overlay" style="display:none;">
+  <div class="mt-card">
+    <div class="mt-icon" aria-hidden="true">&#9881;</div>
+    <h1 class="mt-title">Scheduled Maintenance</h1>
+    <p class="mt-desc">
+      We're upgrading our system to serve you better.<br />
+      Service will be back once the countdown ends. Thank you for your patience.
+    </p>
+
+    <div class="mt-grid">
+      <div class="mt-box">
+        <span id="mtDays" class="mt-num">00</span>
+        <span class="mt-label">DAYS</span>
+      </div>
+      <div class="mt-box">
+        <span id="mtHours" class="mt-num">00</span>
+        <span class="mt-label">HOURS</span>
+      </div>
+      <div class="mt-box">
+        <span id="mtMinutes" class="mt-num">00</span>
+        <span class="mt-label">MINUTES</span>
+      </div>
+      <div class="mt-box">
+        <span id="mtSeconds" class="mt-num">00</span>
+        <span class="mt-label">SECONDS</span>
+      </div>
+    </div>
+
+    <p class="mt-foot">
+      Back on <strong>1 January 2027, 12:00 AM</strong> (Malaysia time, GMT+8)
+    </p>
+  </div>
+</div>
+
   <header>
     <span class="brand" onclick="bukaTab('home')">IDUIT COMPANY</span>
     <div class="lang-switch">
