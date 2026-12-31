@@ -803,13 +803,20 @@
       muatProfil();
     }
 
-    async function daftar() {
-      if (!client) return;
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-      const { error } = await client.auth.signUp({ email, password });
-      document.getElementById("pesan").textContent = error ? error.message : t("checkEmail");
+     async function daftar() {
+  if (!client) return;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const { error } = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin + window.location.pathname + "?confirmed=1"
     }
+  });
+  document.getElementById("pesan").textContent = error ? error.message : t("checkEmail");
+}
+
 
     async function keluar() {
       if (!client) return;
