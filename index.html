@@ -129,6 +129,17 @@
       <div class="total-pill" id="totalAllRebate">Jumlah Semua: 0 Rebate</div>
       <div id="daftarPelanggan"></div>
     </div>
+        <div id="adminMaintenancePanel" style="display:none;margin-top:12px;padding:10px;border:1px solid #334155;border-radius:8px;">
+      <label style="display:block;font-size:12px;margin-bottom:6px;">
+        Waktu selesai (GMT+8):
+        <input id="inputWaktuMaintenance" type="datetime-local" />
+      </label>
+      <button id="btnToggleMaintenance" type="button" onclick="ubahStatusMaintenance()">
+        Aktifkan Maintenance
+      </button>
+      <span id="infoMaintenanceAdmin" style="font-size:12px;margin-left:8px;"></span>
+    </div>
+
   </section>
 
   <section class="tab-panel" id="tabPanel" style="display:none;"></section>
@@ -588,7 +599,9 @@
         document.getElementById("authBox").style.display = "block";
         document.getElementById("userBox").style.display = "none";
       }
-      return;
+          muatKontrolMaintenance();
+    return;
+
     }
     const { data } = await client
       .from("profiles")
@@ -616,6 +629,8 @@
         document.getElementById("receiptBox").style.display = "block";
         document.getElementById("adminBox").style.display = "none";
       }
+        muatKontrolMaintenance();
+
     }
 
     async function muatAntreanAdmin() {
