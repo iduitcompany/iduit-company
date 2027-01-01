@@ -201,22 +201,22 @@
   <script>
     const ADMIN_UID = "0fa67be6-97e9-4cd1-9ab3-6c99b5d94519";
 
-   const SENARAI_GAME = [
-  { nama: "918KISS", gambar: "918KISS.png" },
-  { nama: "MEGA888", gambar: "MEGA888.png" },
-  { nama: "PUSSY888", gambar: "PUSSY888.png" },
-  { nama: "XE88", gambar: "XE88.png" },
-  { nama: "EVO888", gambar: "EVO888.png" },
-  { nama: "VPOWER", gambar: "VPOWER.png" },
-  { nama: "JOKER", gambar: "JOKER.png" },
-  { nama: "LIVE22", gambar: "LIVE22.png" },
-  { nama: "NEWTOWN", gambar: "NEWTOWN.png" },
-  { nama: "GREATWALL", gambar: "GREATWALL.png" },
-  { nama: "SUNCITY", gambar: "SUNCITY.png" },
-  { nama: "918KAYA", gambar: "918KAYA.png" },
-  { nama: "JILI", gambar: "JILI.png" },
-  { nama: "PRAGMATIC", gambar: "PRAGMATIC.png" }
-];
+       const SENARAI_GAME = [
+      { nama: "918KISS", gambar: "918KISS.png", downloadUrl: "https://918kiss-original.net/" },
+      { nama: "MEGA888", gambar: "MEGA888.png", downloadUrl: "https://mega888today.com/" },
+      { nama: "PUSSY888", gambar: "PUSSY888.png", downloadUrl: "https://dr1.pussy888.com/" },
+      { nama: "XE88", gambar: "XE88.png", downloadUrl: "https://m-xe88.org/" },
+      { nama: "EVO888", gambar: "EVO888.png", downloadUrl: "https://latestmodapks.com/evo888/" },
+      { nama: "VPOWER", gambar: "VPOWER.png", downloadUrl: "https://www.vpower68.com/" },
+      { nama: "JOKER", gambar: "JOKER.png", downloadUrl: "https://www.joker123.net/" },
+      { nama: "LIVE22", gambar: "LIVE22.png", downloadUrl: "https://live22474.com/Login" },
+      { nama: "NEWTOWN", gambar: "NEWTOWN.png", downloadUrl: "https://www.ngame11.com/" },
+      { nama: "GREATWALL", gambar: "GREATWALL.png", downloadUrl: "https://gw99.homes/" },
+      { nama: "SUNCITY", gambar: "SUNCITY.png", downloadUrl: "https://www.suncity2.net/download" },
+      { nama: "918KAYA", gambar: "918KAYA.png", downloadUrl: "https://appdownload.jra777.com/" },
+      { nama: "JILI", gambar: "JILI.png", downloadUrl: "https://www.netplay.fm/" },
+      { nama: "PRAGMATIC", gambar: "PRAGMATIC.png", downloadUrl: "https://www.netplay.fm/" }
+    ];
 
     const TEKS = {
       ms: {
@@ -537,21 +537,57 @@
       tajuk.textContent = t("catTitle");
       panel.appendChild(tajuk);
 
-  const grid = document.createElement("div");
-  grid.className = "game-grid";
-  SENARAI_GAME.forEach((item) => {
-    const kad = document.createElement("div");
-    kad.className = "game-card";
-    const img = document.createElement("img");
-    img.src = item.gambar;
-    img.alt = item.nama;
-    const label = document.createElement("div");
-    label.textContent = item.nama;
-    kad.appendChild(img);
-    kad.appendChild(label);
-    grid.appendChild(kad);
-  });
-  panel.appendChild(grid);
+          const grid = document.createElement("div");
+        grid.className = "game-grid";
+
+        const kotakDownload = document.createElement("div");
+        kotakDownload.id = "kotakDownloadGame";
+        kotakDownload.style.marginTop = "12px";
+
+        SENARAI_GAME.forEach((item) => {
+          const kad = document.createElement("div");
+          kad.className = "game-card";
+          kad.style.cursor = "pointer";
+
+          const img = document.createElement("img");
+          img.src = item.gambar;
+          img.alt = item.nama;
+
+          const label = document.createElement("div");
+          label.textContent = item.nama;
+
+          kad.appendChild(img);
+          kad.appendChild(label);
+
+          kad.addEventListener("click", () => {
+            kotakDownload.innerHTML = "";
+            const url = (item.downloadUrl || "").trim();
+            if (!/^https?:\/\//i.test(url)) return;
+
+            const judul = document.createElement("div");
+            judul.style.fontWeight = "700";
+            judul.style.marginBottom = "6px";
+            judul.textContent = item.nama;
+
+            const tombol = document.createElement("a");
+            tombol.href = url;
+            tombol.target = "_blank";
+            tombol.rel = "noopener noreferrer";
+            tombol.textContent = "Download " + item.nama;
+            tombol.style.cssText =
+              "display:inline-block;padding:8px 14px;border-radius:8px;" +
+              "background:#2563eb;color:#fff;font-weight:600;text-decoration:none;";
+
+            kotakDownload.appendChild(judul);
+            kotakDownload.appendChild(tombol);
+          });
+
+          grid.appendChild(kad);
+        });
+
+        panel.appendChild(grid);
+        panel.appendChild(kotakDownload);
+
 
 
       } else if (tabAktif === "schedule") {
