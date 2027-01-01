@@ -537,17 +537,24 @@
       tajuk.textContent = t("catTitle");
       panel.appendChild(tajuk);
 
-          const grid = document.createElement("div");
+              const grid = document.createElement("div");
         grid.className = "game-grid";
 
-        const kotakDownload = document.createElement("div");
-        kotakDownload.id = "kotakDownloadGame";
-        kotakDownload.style.marginTop = "12px";
-
         SENARAI_GAME.forEach((item) => {
-          const kad = document.createElement("div");
+          const url = (item.downloadUrl || "").trim();
+          const linkValid = /^https?:\/\//i.test(url);
+
+          const kad = document.createElement(linkValid ? "a" : "div");
           kad.className = "game-card";
-          kad.style.cursor = "pointer";
+          kad.style.textDecoration = "none";
+          kad.style.color = "inherit";
+
+          if (linkValid) {
+            kad.href = url;
+            kad.target = "_blank";
+            kad.rel = "noopener noreferrer";
+            kad.style.cursor = "pointer";
+          }
 
           const img = document.createElement("img");
           img.src = item.gambar;
@@ -558,37 +565,10 @@
 
           kad.appendChild(img);
           kad.appendChild(label);
-
-          kad.addEventListener("click", () => {
-            kotakDownload.innerHTML = "";
-            const url = (item.downloadUrl || "").trim();
-            if (!/^https?:\/\//i.test(url)) return;
-
-            const judul = document.createElement("div");
-            judul.style.fontWeight = "700";
-            judul.style.marginBottom = "6px";
-            judul.textContent = item.nama;
-
-            const tombol = document.createElement("a");
-            tombol.href = url;
-            tombol.target = "_blank";
-            tombol.rel = "noopener noreferrer";
-            tombol.textContent = "Download " + item.nama;
-            tombol.style.cssText =
-              "display:inline-block;padding:8px 14px;border-radius:8px;" +
-              "background:#2563eb;color:#fff;font-weight:600;text-decoration:none;";
-
-            kotakDownload.appendChild(judul);
-            kotakDownload.appendChild(tombol);
-          });
-
           grid.appendChild(kad);
         });
 
         panel.appendChild(grid);
-        panel.appendChild(kotakDownload);
-
-
 
       } else if (tabAktif === "schedule") {
 
