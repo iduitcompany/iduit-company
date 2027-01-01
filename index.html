@@ -15,11 +15,11 @@
     .promo-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 10px; }
     .promo-card { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px; text-align: center; }
     .promo-card img { width: 100%; height: auto; max-height: 260px; object-fit: contain; display: block; margin: 0 auto 6px; background: transparent; }
-    .home-promo-slider { display: grid; grid-auto-flow: column; grid-auto-columns: calc(50% - 5px); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; margin-bottom: 12px; }
-    .home-promo-slider::-webkit-scrollbar { display: none; }
-    .home-promo-item { scroll-snap-align: start; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer; }
-    .home-promo-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; background: #0f172a; }
-    @media (max-width: 640px) { .home-promo-slider { grid-auto-columns: 82%; } }
+        .home-promo-slider { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; margin-bottom: 12px; }
+    .home-promo-track { display: flex; transition: transform 0.5s ease; will-change: transform; }
+    .home-promo-item { flex: 0 0 100%; width: 100%; cursor: pointer; }
+    .home-promo-item img { width: 100%; aspect-ratio: 16 / 9; max-height: 360px; object-fit: contain; display: block; background: #0f172a; }
+
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #141c27; color: #fff; padding-bottom: 76px; }
@@ -534,12 +534,15 @@
           userBox.style.display = penggunaSemasa ? "block" : "none";
           panel.innerHTML = "";
 
-          const daftarPromo = t("schLines") || [];
+                    const daftarPromo = t("schLines") || [];
           if (daftarPromo.length > 0) {
             panel.style.display = "block";
 
             const slider = document.createElement("div");
             slider.className = "home-promo-slider";
+
+            const track = document.createElement("div");
+            track.className = "home-promo-track";
 
             daftarPromo.forEach((fileGambar) => {
               const item = document.createElement("div");
@@ -551,38 +554,40 @@
 
               item.appendChild(img);
               item.addEventListener("click", () => bukaTab("schedule"));
-              slider.appendChild(item);
+              track.appendChild(item);
             });
 
+            slider.appendChild(track);
             panel.appendChild(slider);
 
+            let indeksAktif = 0;
             let sedangDijeda = false;
+
+            const geserKe = (idx) => {
+              indeksAktif = (idx + daftarPromo.length) % daftarPromo.length;
+              track.style.transform = `translateX(-${indeksAktif * 100}%)`;
+            };
+
             slider.addEventListener("mouseenter", () => { sedangDijeda = true; });
             slider.addEventListener("mouseleave", () => { sedangDijeda = false; });
             slider.addEventListener("touchstart", () => { sedangDijeda = true; }, { passive: true });
             slider.addEventListener("touchend", () => { sedangDijeda = false; }, { passive: true });
 
-            timerPromoUtama = setInterval(() => {
-              if (!document.body.contains(slider)) {
-                clearInterval(timerPromoUtama);
-                timerPromoUtama = null;
-                return;
-              }
-              if (sedangDijeda) return;
-
-              const kartuPertama = slider.querySelector(".home-promo-item");
-              const langkah = kartuPertama ? kartuPertama.offsetWidth + 10 : 260;
-              const mentokKanan = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 4;
-
-              if (mentokKanan) {
-                slider.scrollTo({ left: 0, behavior: "smooth" });
-              } else {
-                slider.scrollBy({ left: langkah, behavior: "smooth" });
-              }
-            }, 3000);
+            if (daftarPromo.length > 1) {
+              timerPromoUtama = setInterval(() => {
+                if (!document.body.contains(track)) {
+                  clearInterval(timerPromoUtama);
+                  timerPromoUtama = null;
+                  return;
+                }
+                if (sedangDijeda) return;
+                geserKe(indeksAktif + 1);
+              }, 3000);
+            }
           } else {
             panel.style.display = "none";
           }
+
           return;
         }
 
