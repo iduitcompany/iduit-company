@@ -16,7 +16,7 @@
     .promo-card { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px; text-align: center; }
     .promo-card img { width: 100%; height: auto; max-height: 260px; object-fit: contain; display: block; margin: 0 auto 6px; background: transparent; }
         .home-promo-slider { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; margin-bottom: 12px; }
-    .home-promo-track { display: flex; transition: transform 0.5s ease; will-change: transform; }
+    .home-promo-track { display: flex; transition: transform 0.3s ease; will-change: transform; }
     .home-promo-item { flex: 0 0 100%; width: 100%; cursor: pointer; }
     .home-promo-item img { width: 100%; aspect-ratio: 16 / 9; max-height: 360px; object-fit: contain; display: block; background: #0f172a; }
 
@@ -582,7 +582,7 @@
                 }
                 if (sedangDijeda) return;
                 geserKe(indeksAktif + 1);
-              }, 3000);
+              }, 1500);
             }
           } else {
             panel.style.display = "none";
